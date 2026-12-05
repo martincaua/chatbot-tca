@@ -9,8 +9,12 @@ from fastapi.responses import FileResponse
 load_dotenv()
 
 from routes import router
+from database import Base, engine
 
 app = FastAPI(title="Chatbot Multiusuário", version="1.0")
+
+# Cria as tabelas que ainda não existem (os modelos precisam ser importados antes)
+Base.metadata.create_all(bind=engine)
 
 # Localiza a interface HTML na pasta frontend
 FRONTEND_INDEX = (
