@@ -3,3 +3,7 @@ uvicorn[standard]
 python-dotenv
 httpx
 sqlalchemy
+bcrypt
+email-validator
+pyjwt
+python-multipart

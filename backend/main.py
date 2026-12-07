@@ -9,7 +9,9 @@ from fastapi.responses import FileResponse
 load_dotenv()
 
 from routes import router
+from auth_routes import router as auth_router
 from database import Base, engine
+import models  # noqa: F401  (registra os modelos para o create_all)
 
 app = FastAPI(title="Chatbot Multiusuário", version="1.0")
 
@@ -37,6 +39,7 @@ app.add_middleware(
 )
 
 app.include_router(router)
+app.include_router(auth_router)
 
 
 @app.get("/health")
