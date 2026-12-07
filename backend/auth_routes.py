@@ -3,6 +3,7 @@ from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 
 from database import get_db
+from dependencies import get_current_user
 from models import User
 from schemas import Token, UserCreate, UserOut
 from security import criar_token, hash_senha, verificar_senha
@@ -25,7 +26,6 @@ def registrar(dados: UserCreate, db: Session = Depends(get_db)):
         username=username,
         email=email,
         senha_hash=hash_senha(dados.senha),
-        imagem_perfil=dados.imagem_perfil,
         descricao=dados.descricao,
     )
     db.add(usuario)
@@ -50,3 +50,9 @@ def login(form: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get
         )
 
     return Token(access_token=criar_token(usuario.id))
+
+
+@router.get("/me", response_model=UserOut)
+def meus_dados(usuario: User = Depends(get_current_user)):
+    """Devolve os dados do usuário logado (serve também para testar o token)."""
+    return usuario

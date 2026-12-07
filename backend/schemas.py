@@ -8,7 +8,6 @@ class UserCreate(BaseModel):
     username: str = Field(min_length=3, max_length=50, pattern=r"^[A-Za-z0-9_]+$")
     email: EmailStr
     senha: str = Field(min_length=8, max_length=72)
-    imagem_perfil: str | None = None
     descricao: str | None = None
 
     @field_validator("senha")
@@ -37,3 +36,22 @@ class UserOut(BaseModel):
 class Token(BaseModel):
     access_token: str
     token_type: str = "bearer"
+
+
+class UserUpdate(BaseModel):
+    """Campos que o usuário pode editar no próprio perfil (todos opcionais)."""
+
+    model_config = ConfigDict(extra="forbid")  # rejeita campos como email, username, senha
+
+    nome_completo: str | None = Field(default=None, min_length=2, max_length=150)
+    descricao: str | None = Field(default=None, max_length=500)
+
+    @field_validator("nome_completo")
+    @classmethod
+    def nome_nao_pode_ser_nulo(cls, v):
+        if v is None:
+            raise ValueError("O nome completo não pode ser removido.")
+        v = v.strip()
+        if len(v) < 2:
+            raise ValueError("O nome completo precisa ter pelo menos 2 caracteres.")
+        return v

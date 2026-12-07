@@ -5,11 +5,13 @@ from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 load_dotenv()
 
 from routes import router
 from auth_routes import router as auth_router
+from profile_routes import PASTA_PERFIL, router as profile_router
 from database import Base, engine
 import models  # noqa: F401  (registra os modelos para o create_all)
 
@@ -40,6 +42,8 @@ app.add_middleware(
 
 app.include_router(router)
 app.include_router(auth_router)
+app.include_router(profile_router)
+app.mount("/media/perfil", StaticFiles(directory=PASTA_PERFIL), name="media_perfil")
 
 
 @app.get("/health")
