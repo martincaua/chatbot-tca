@@ -3,3 +3,19 @@ __pycache__/
 venv/
 node_modules/
 *.pyc
+.vscode/
+*.db
+
+backend/uploads/
+backend/storage/
+
+# Ambiente virtual e configurações locais
+.venv/
+.env
+
+# Banco de dados local
+*.db
+
+# Arquivos temporários do Python
+__pycache__/
+*.pyc

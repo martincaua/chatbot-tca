@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171321">
+  <title>Meu perfil | Chatbot TCA</title>
+  <link rel="stylesheet" href="/frontend/css/style.css">
+  <link rel="stylesheet" href="/frontend/css/dashboard.css">
+  <link rel="stylesheet" href="/frontend/css/profile.css">
+  <script src="/frontend/js/api.js" defer></script>
+  <script src="/frontend/js/profile.js" defer></script>
+</head>
+<body class="dashboard-body" data-page="profile">
+  <div class="dashboard-layout">
+    <aside class="sidebar">
+      <a class="sidebar-brand" href="/frontend/dashboard.html">
+        <span class="brand-mark small" aria-hidden="true"><svg class="brand-hand" viewBox="0 0 64 72" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M15 37V27a4 4 0 0 1 8 0V13a4 4 0 0 1 8 0v-4a4 4 0 0 1 8 0v8a4 4 0 0 1 8 0v19l3-4a4.5 4.5 0 0 1 7 5l-9 18a12 12 0 0 1-10 6H29a14 14 0 0 1-14-14V37Z" fill="currentColor"/></svg></span>
+        <span><strong>CHATBOT TCA</strong><small>Documentos inteligentes</small></span>
+      </a>
+      <nav class="side-nav" aria-label="Navegação principal">
+        <a class="nav-link" href="/frontend/dashboard.html"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg></span> Visão geral</a>
+        <a class="nav-link" href="/frontend/documentos.html"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h7l5 5v12H7a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2Z"/><path d="M14 3.5v5h5M9 13h6M9 16.5h6"/></svg></span> Meus documentos</a>
+        <a class="nav-link" href="/frontend/selecao.html"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.2 4.2L19 7"/></svg></span> Seleção atual</a>
+        <a class="nav-link" href="/frontend/resumos.html"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></svg></span> Central de resumos</a>
+        <a class="nav-link active" href="/frontend/profile.html"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg></span> Meu perfil</a>
+        <a class="nav-link" href="/frontend/chatbot.html"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-6.5A7.5 7.5 0 1 1 20 11.5Z"/><path d="M8 11h8M8 14h5"/></svg></span> Chatbot</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="sidebar-note">Gerencie suas informações pessoais e sua foto de perfil.</div>
+        <button id="logout-button" class="logout-button" type="button">↪ Sair da conta</button>
+      </div>
+    </aside>
+
+    <main class="dashboard-main">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">SUA CONTA</p>
+          <h1>Meu perfil</h1>
+        </div>
+        <a class="secondary-button compact back-button" href="/frontend/dashboard.html">Voltar ao painel</a>
+      </header>
+
+      <section class="profile-intro">
+        <p class="eyebrow">INFORMAÇÕES PESSOAIS</p>
+        <h2>Cuide dos dados da sua conta.</h2>
+        <p>Atualize seu nome, descrição e imagem de perfil.</p>
+      </section>
+
+      <section class="content-card profile-card">
+        <div class="profile-photo-area">
+          <div class="profile-photo-frame">
+            <img id="profile-image" alt="Foto de perfil" class="profile-image hidden">
+            <span id="profile-initial" class="profile-initial">U</span>
+          </div>
+          <div class="photo-controls">
+            <strong>Foto de perfil</strong>
+            <span class="section-description">PNG, JPG ou WEBP · até 2 MB</span>
+            <div class="photo-buttons">
+              <label class="secondary-button compact file-label" for="profile-file">Escolher imagem</label>
+              <input id="profile-file" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+              <button id="delete-image" class="text-danger-button" type="button">Remover foto</button>
+            </div>
+            <span id="photo-feedback" class="inline-feedback" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+
+        <div class="profile-divider"></div>
+
+        <form id="profile-form" class="profile-form">
+          <div class="section-heading">
+            <p class="eyebrow">DADOS DA CONTA</p>
+            <h2>Informações pessoais</h2>
+            <p class="section-description">Seu nome e descrição podem ser alterados. Usuário e e-mail são exibidos para consulta.</p>
+          </div>
+
+          <label for="full-name">Nome completo</label>
+          <input id="full-name" name="nome_completo" type="text" maxlength="120" required>
+
+          <div class="profile-two-columns">
+            <div>
+              <label for="username">Nome de usuário</label>
+              <input id="username" type="text" readonly>
+            </div>
+            <div>
+              <label for="email">E-mail</label>
+              <input id="email" type="email" readonly>
+            </div>
+          </div>
+
+          <label for="description">Descrição <span class="optional">(opcional)</span></label>
+          <textarea id="description" name="descricao" rows="4" maxlength="500" placeholder="Conte um pouco sobre você..."></textarea>
+
+          <p id="profile-feedback" class="inline-feedback" role="status" aria-live="polite"></p>
+          <div class="form-actions">
+            <a class="secondary-button compact cancel-button" href="/frontend/dashboard.html">Cancelar</a>
+            <button id="save-profile" class="primary-button compact" type="submit">Salvar alterações</button>
+          </div>
+        </form>
+      </section>
+      <footer class="dashboard-footer">Chatbot TCA · UFPI</footer>
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,237 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171321">
+  <title>Seleção atual | Chatbot TCA</title>
+  <link rel="stylesheet" href="/frontend/css/style.css">
+  <link rel="stylesheet" href="/frontend/css/dashboard.css">
+  <script src="/frontend/js/api.js" defer></script>
+  <script src="/frontend/js/dashboard.js" defer></script>
+</head>
+<body class="dashboard-body" data-page="selection">
+  <div class="dashboard-layout">
+    <aside class="sidebar">
+      <a class="sidebar-brand" href="/frontend/dashboard.html">
+        <span class="brand-mark small" aria-hidden="true"><svg class="brand-hand" viewBox="0 0 64 72" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M15 37V27a4 4 0 0 1 8 0V13a4 4 0 0 1 8 0v-4a4 4 0 0 1 8 0v8a4 4 0 0 1 8 0v19l3-4a4.5 4.5 0 0 1 7 5l-9 18a12 12 0 0 1-10 6H29a14 14 0 0 1-14-14V37Z" fill="currentColor"/></svg></span>
+        <span>
+          <strong>CHATBOT TCA</strong>
+          <small>Documentos inteligentes</small>
+        </span>
+      </a>
+
+      <nav class="side-nav" aria-label="Navegação principal">
+        <a class="nav-link" title="Visão geral" href="/frontend/dashboard.html"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg></span> Visão geral</a>
+        <a class="nav-link" href="/frontend/documentos.html"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h7l5 5v12H7a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2Z"/><path d="M14 3.5v5h5M9 13h6M9 16.5h6"/></svg></span> Meus documentos</a>
+        <a class="nav-link active" href="/frontend/selecao.html"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.2 4.2L19 7"/></svg></span> Seleção atual</a>
+        <a class="nav-link" href="/frontend/resumos.html"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></svg></span> Central de resumos</a>
+        <a class="nav-link" href="/frontend/profile.html"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg></span> Meu perfil</a>
+        <a class="nav-link" href="/frontend/chatbot.html"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-6.5A7.5 7.5 0 1 1 20 11.5Z"/><path d="M8 11h8M8 14h5"/></svg></span> Chatbot</a>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="sidebar-note">
+          Os resumos serão habilitados quando a API de processamento estiver disponível.
+        </div>
+        <button id="logout-button" class="logout-button" type="button">↪ Sair da conta</button>
+      </div>
+    </aside>
+
+    <main class="dashboard-main">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">ESPAÇO DE TRABALHO</p>
+          <h1>Seleção atual</h1>
+        </div>
+
+        <div class="user-chip">
+          <a class="avatar-link" href="/frontend/profile.html" aria-label="Abrir perfil">
+            <span class="avatar" id="user-avatar">U</span>
+          </a>
+          <span>
+            <strong id="user-name">Carregando...</strong>
+            <small id="user-email"></small>
+          </span>
+        </div>
+      </header>
+
+      <section class="welcome-banner overview-only">
+        <div>
+          <p class="eyebrow">SEU ESPAÇO DE DOCUMENTOS</p>
+          <h2>Organize seus PDFs em um só lugar.</h2>
+          <p>Envie arquivos, encontre documentos e prepare uma seleção para trabalhar com eles.</p>
+        </div>
+        <div class="banner-decoration" aria-hidden="true">PDF</div>
+      </section>
+
+      <section class="stats-grid" aria-label="Resumo da biblioteca">
+        <article class="stat-card">
+          <span class="stat-label">Documentos cadastrados</span>
+          <strong id="total-files">—</strong>
+          <small>Na sua biblioteca</small>
+        </article>
+
+        <article class="stat-card">
+          <span class="stat-label">Documentos selecionados</span>
+          <strong id="selected-count">0</strong>
+          <small>Para a próxima etapa</small>
+        </article>
+
+        <article class="stat-card">
+          <span class="stat-label">Tamanho total</span>
+          <strong id="total-size">—</strong>
+          <small>Arquivos armazenados</small>
+        </article>
+      </section>
+
+      <section id="upload-section" class="content-card upload-card">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">ADICIONAR CONTEÚDO</p>
+            <h2>Enviar documentos</h2>
+            <p class="section-description">
+              Selecione arquivos PDF para adicionar à sua biblioteca.
+              Limite do servidor: 50 MB por arquivo.
+            </p>
+          </div>
+        </div>
+
+        <form id="upload-form" class="upload-form">
+          <label class="dropzone" for="pdf-files">
+            <span class="upload-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5M4 19h16"/></svg></span>
+            <strong>Escolha um ou mais arquivos PDF</strong>
+            <span>ou arraste os arquivos para esta área</span>
+            <span class="file-picker-label">Selecionar PDFs</span>
+            <input id="pdf-files" type="file" accept="application/pdf,.pdf" multiple>
+          </label>
+
+          <div class="upload-actions">
+            <span id="upload-selection" class="muted">Nenhum arquivo selecionado.</span>
+            <button class="primary-button compact" id="upload-button" type="submit" disabled>
+              Enviar arquivos
+            </button>
+          </div>
+        </form>
+
+        <p id="upload-feedback" class="inline-feedback" role="status" aria-live="polite"></p>
+      </section>
+
+      <section id="documentos" class="content-card documents-card">
+        <div class="section-heading section-heading-row">
+          <div>
+            <p class="eyebrow">SUA BIBLIOTECA</p>
+            <h2>Meus documentos</h2>
+            <p class="section-description">Pesquise, selecione, baixe ou remova seus PDFs.</p>
+          </div>
+          <button id="refresh-button" class="secondary-button compact" type="button">
+            Atualizar lista
+          </button>
+        </div>
+
+        <div class="toolbar">
+          <label class="search-box" for="search-input">
+            <span class="search-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg></span>
+            <input id="search-input" type="search" maxlength="100"
+                   placeholder="Buscar pelo nome do arquivo">
+          </label>
+          <span id="list-status" class="muted"></span>
+        </div>
+
+        <div id="documents-list" class="documents-list">
+          <div class="loading-state">Carregando documentos...</div>
+        </div>
+      </section>
+
+      <section id="selecao" class="content-card selection-card">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">PRÓXIMA ETAPA</p>
+            <h2>Seleção de documentos</h2>
+            <p class="section-description">
+              Marque os PDFs que deseja reunir. A API validará se todos pertencem à sua conta.
+            </p>
+          </div>
+        </div>
+
+        <div class="selection-footer">
+          <span id="selection-message" class="muted">Nenhum documento selecionado.</span>
+          <button id="validate-selection" class="primary-button compact"
+                  type="button" disabled>
+            Validar seleção
+          </button>
+        </div>
+
+        <p id="selection-feedback" class="inline-feedback" role="status" aria-live="polite"></p>
+
+        <p class="dependency-note">
+          A geração de resumos individuais e integrados depende da API de processamento de PDFs.
+        </p>
+      </section>
+
+      <!-- Central de resumos -->
+      <section id="resumos" class="content-card summaries-card">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">INTELIGÊNCIA DOCUMENTAL</p>
+            <h2>Central de resumos</h2>
+            <p class="section-description">
+              Transforme seus documentos em resumos individuais ou integrados.
+            </p>
+          </div>
+        </div>
+
+        <div class="summaries-grid">
+          <article class="summary-option">
+            <span class="summary-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h7l5 5v12H7a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2Z"/><path d="M14 3.5v5h5M9 13h6M9 16.5h6"/></svg></span>
+            <h3>Resumo individual</h3>
+            <p>
+              Gere um resumo a partir de um documento PDF da sua biblioteca.
+            </p>
+            <button id="individual-summary-button"
+                    class="primary-button compact"
+                    type="button" disabled>
+              Gerar resumo individual
+            </button>
+            <small>Disponível após a integração da API.</small>
+          </article>
+
+          <article class="summary-option">
+            <span class="summary-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></svg></span>
+            <h3>Resumo integrado</h3>
+            <p>
+              Combine informações dos documentos selecionados em um único resumo.
+            </p>
+            <button id="integrated-summary-button"
+                    class="primary-button compact"
+                    type="button" disabled>
+              Gerar resumo integrado
+            </button>
+            <small>Disponível após a integração da API.</small>
+          </article>
+        </div>
+
+        <div class="summary-history">
+          <div class="section-heading">
+            <h3>Histórico de resumos</h3>
+            <p class="section-description">
+              Consulte os resumos gerados anteriormente.
+            </p>
+          </div>
+
+          <div id="summary-history-list" class="empty-state">
+            <strong>Nenhum resumo disponível.</strong>
+            O histórico será exibido quando a API estiver integrada.
+          </div>
+        </div>
+
+        <p id="summary-feedback" class="inline-feedback"
+           role="status" aria-live="polite"></p>
+      </section>
+
+      <footer class="dashboard-footer">Chatbot TCA · UFPI</footer>
+    </main>
+  </div>
+</body>
+</html>

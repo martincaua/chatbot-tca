@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171321">
+  <title>Acesso | Chatbot TCA</title>
+  <link rel="stylesheet" href="/frontend/css/style.css">
+  <script src="/frontend/js/api.js" defer></script>
+  <script src="/frontend/js/auth.js" defer></script>
+</head>
+<body>
+  <main class="auth-shell">
+    <section class="brand-panel">
+      <div class="brand-mark" aria-hidden="true"><svg class="brand-hand" viewBox="0 0 64 72" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M15 37V27a4 4 0 0 1 8 0V13a4 4 0 0 1 8 0v-4a4 4 0 0 1 8 0v8a4 4 0 0 1 8 0v19l3-4a4.5 4.5 0 0 1 7 5l-9 18a12 12 0 0 1-10 6H29a14 14 0 0 1-14-14V37Z" fill="currentColor"/></svg></div>
+      <p class="eyebrow">TÓPICOS EM COMPUTAÇÃO APLICADA</p>
+      <h1>Seus documentos.<br>Novas possibilidades.</h1>
+      <p class="brand-description">Entre para organizar seus PDFs e trabalhar com resumos inteligentes em um só lugar.</p>
+      <div class="brand-footer">Chatbot multiusuário · UFPI</div>
+    </section>
+
+    <section class="form-panel">
+      <div class="mobile-brand">
+        <div class="brand-mark small" aria-hidden="true"><svg class="brand-hand" viewBox="0 0 64 72" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M15 37V27a4 4 0 0 1 8 0V13a4 4 0 0 1 8 0v-4a4 4 0 0 1 8 0v8a4 4 0 0 1 8 0v19l3-4a4.5 4.5 0 0 1 7 5l-9 18a12 12 0 0 1-10 6H29a14 14 0 0 1-14-14V37Z" fill="currentColor"/></svg></div>
+        <span>CHATBOT TCA</span>
+      </div>
+
+      <div id="auth-view">
+        <div class="tabs" role="tablist" aria-label="Acesso">
+          <button class="tab active" id="tab-login" type="button" role="tab" aria-selected="true">Entrar</button>
+          <button class="tab" id="tab-register" type="button" role="tab" aria-selected="false">Criar conta</button>
+        </div>
+
+        <section id="login-panel" class="form-content">
+          <p class="eyebrow">BEM-VINDO DE VOLTA</p>
+          <h2>Entre na sua conta</h2>
+          <p class="muted">Informe seus dados para continuar.</p>
+          <form id="login-form">
+            <label for="login-username">Usuário ou e-mail</label>
+            <input id="login-username" name="username" autocomplete="username" required maxlength="254" placeholder="Seu usuário ou e-mail">
+            <label for="login-password">Senha</label>
+            <input id="login-password" name="password" type="password" autocomplete="current-password" required placeholder="Sua senha">
+            <button class="primary-button" type="submit" id="login-submit">Entrar</button>
+          </form>
+        </section>
+
+        <section id="register-panel" class="form-content hidden">
+          <p class="eyebrow">COMECE AGORA</p>
+          <h2>Crie sua conta</h2>
+          <p class="muted">Preencha os campos para se cadastrar.</p>
+          <form id="register-form">
+            <label for="register-name">Nome completo</label>
+            <input id="register-name" name="nome_completo" autocomplete="name" required maxlength="120" placeholder="Seu nome completo">
+            <label for="register-username">Nome de usuário</label>
+            <input id="register-username" name="username" autocomplete="username" required minlength="3" maxlength="50" placeholder="Escolha um usuário">
+            <label for="register-email">E-mail</label>
+            <input id="register-email" name="email" type="email" autocomplete="email" required maxlength="254" placeholder="voce@exemplo.com">
+            <label for="register-password">Senha</label>
+            <input id="register-password" name="senha" type="password" autocomplete="new-password" required minlength="8" placeholder="Pelo menos 8 caracteres">
+            <label for="register-description">Descrição <span class="optional">(opcional)</span></label>
+            <textarea id="register-description" name="descricao" rows="2" maxlength="500" placeholder="Conte um pouco sobre você"></textarea>
+            <button class="primary-button" type="submit" id="register-submit">Criar conta</button>
+          </form>
+        </section>
+        <p id="feedback" class="feedback" role="status" aria-live="polite"></p>
+      </div>
+
+      <section id="welcome-view" class="welcome-view hidden">
+        <div class="success-icon" aria-hidden="true">✓</div>
+        <p class="eyebrow">ACESSO CONFIRMADO</p>
+        <h2 id="welcome-title">Olá!</h2>
+        <p class="muted">Sua conta está conectada. A próxima etapa será montar seu painel de documentos.</p>
+        <a class="primary-button link-button" href="/frontend/dashboard.html">Abrir painel</a>
+        <button class="secondary-button" id="logout-button" type="button">Sair da conta</button>
+      </section>
+
+      <footer class="form-footer">Acesso protegido · Chatbot TCA</footer>
+    </section>
+  </main>
+</body>
+</html>
