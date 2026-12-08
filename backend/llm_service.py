@@ -21,6 +21,8 @@ MODELOS = [
 ]
 TIMEOUT = 45          # segundos
 MAX_MENSAGENS = 20    # limite do histórico enviado ao modelo
+TENTATIVAS_POR_MODELO = int(os.getenv("LLM_TENTATIVAS", "3"))
+MAX_TOKENS_TETO = 4000   # teto ao aumentar o max_tokens após resposta cortada
 
 SYSTEM_PROMPT = """\
 # Perfil
@@ -71,6 +73,8 @@ acompanhamento.\
 def _mock(historico: list[dict]) -> str:
     time.sleep(1)  # simula a latência de um LLM
     ultima = historico[-1]["content"]
+    if len(ultima) > 200:
+        ultima = ultima[:200] + "..."
     turnos = sum(1 for m in historico if m["role"] == "user")
     return f"[mock] Você disse: '{ultima}' (mensagem {turnos} desta sessão)"
 
@@ -83,52 +87,106 @@ def _detalhe_erro(resp: httpx.Response) -> str:
         return ""
 
 
-def gerar_resposta(historico: list[dict]) -> str:
+def gerar_completo(
+    historico: list[dict],
+    system_prompt: str | None = None,
+    max_tokens: int = 1500,
+    temperature: float = 0.7,
+    timeout: float | None = None,
+    prazo: float | None = None,
+) -> tuple[str, str]:
+    """Chama o LLM e devolve (texto, modelo que respondeu).
+
+    - system_prompt: substitui o prompt do chatbot (usado nos resumos).
+    - timeout: segundos por chamada HTTP (padrão: TIMEOUT).
+    - prazo: instante limite (time.monotonic()) para todas as tentativas;
+      ao estourar, levanta TimeoutError em vez de tentar o próximo modelo.
+
+    Para cada modelo, repete a chamada até TENTATIVAS_POR_MODELO vezes. Com o
+    roteador "openrouter/free", repetir pode cair em outro modelo e funcionar.
+    """
     # LLM_MOCK=1 no .env usa a versão falsa (útil para testes de carga)
     if os.getenv("LLM_MOCK") == "1":
-        return _mock(historico)
+        return _mock(historico), "mock"
 
     api_key = os.getenv("OPENROUTER_API_KEY")
     if not api_key:
         raise RuntimeError("OPENROUTER_API_KEY não configurada no servidor.")
 
-    mensagens = [{"role": "system", "content": SYSTEM_PROMPT}]
+    mensagens = [{"role": "system", "content": system_prompt or SYSTEM_PROMPT}]
     mensagens += historico[-MAX_MENSAGENS:]
 
     # Tenta cada modelo da lista em ordem de prioridade
     for modelo_atual in MODELOS:
-        corpo = {
-            "model": modelo_atual,
-            "messages": mensagens,
-            "temperature": 0.7,
-            "max_tokens": 1500,
-        }
+        tokens = max_tokens
+        desligar_reasoning = True   # alguns modelos não aceitam; veja o tratamento do 400
 
-        try:
-            r = httpx.post(
-                URL,
-                headers={"Authorization": f"Bearer {api_key}"},
-                json=corpo,
-                timeout=TIMEOUT,
-            )
+        for tentativa in range(1, TENTATIVAS_POR_MODELO + 1):
+            espera = timeout or TIMEOUT
+            if prazo is not None:
+                restante = prazo - time.monotonic()
+                if restante <= 0:
+                    raise TimeoutError("Prazo para gerar a resposta esgotado.")
+                espera = min(espera, restante)
 
-            # Se der erro HTTP, imprime no terminal e pula para o próximo modelo
-            if r.status_code != 200:
-                print(f"ERRO [{modelo_atual}] HTTP {r.status_code}: {r.text}")
+            corpo = {
+                "model": modelo_atual,
+                "messages": mensagens,
+                "temperature": temperature,
+                "max_tokens": tokens,
+            }
+            if desligar_reasoning:
+                corpo["reasoning"] = {"enabled": False}   # pede para não "pensar"
+
+            try:
+                r = httpx.post(
+                    URL,
+                    headers={"Authorization": f"Bearer {api_key}"},
+                    json=corpo,
+                    timeout=espera,
+                )
+            except Exception as e:
+                print(f"EXCEÇÃO [{modelo_atual}] tentativa {tentativa}: {e}")
                 continue
 
-            dados = r.json()
-            texto = (dados["choices"][0]["message"].get("content") or "").strip()
+            # Se der erro HTTP, imprime no terminal e tenta de novo / próximo modelo
+            if r.status_code != 200:
+                print(f"ERRO [{modelo_atual}] HTTP {r.status_code}: {_detalhe_erro(r)}")
+                if r.status_code == 400 and desligar_reasoning:
+                    # modelo pode não aceitar o parâmetro reasoning: tenta sem ele
+                    desligar_reasoning = False
+                elif r.status_code == 429:
+                    time.sleep(min(2 * tentativa, 5))   # respiro curto no rate limit
+                continue
+
+            try:
+                dados = r.json()
+                escolha = dados["choices"][0]
+                texto = (escolha["message"].get("content") or "").strip()
+            except Exception as e:
+                print(f"EXCEÇÃO [{modelo_atual}] resposta inválida: {e}")
+                continue
 
             # Se o texto veio preenchido, sucesso!
             if texto:
-                print(f"MODELO QUE RESPONDEU -> {dados.get('model')}")
-                return texto.replace("\\n", "\n")
-            else:
-                print(f"VAZIO [{modelo_atual}] Resposta completa: {dados}")
+                modelo = dados.get("model") or modelo_atual
+                print(f"MODELO QUE RESPONDEU -> {modelo}")
+                return texto.replace("\\n", "\n"), modelo
 
-        except Exception as e:
-            print(f"EXCEÇÃO [{modelo_atual}]: {e}")
-            continue
+            motivo = escolha.get("finish_reason")
+            print(
+                f"VAZIO [{modelo_atual}] tentativa {tentativa}, "
+                f"finish_reason={motivo}, modelo real={dados.get('model')}"
+            )
+            if motivo == "length":
+                # o raciocínio consumiu todos os tokens: dá mais espaço na próxima
+                tokens = min(tokens * 3, MAX_TOKENS_TETO)
 
+    if prazo is not None and time.monotonic() >= prazo:
+        raise TimeoutError("Prazo para gerar a resposta esgotado.")
     raise RuntimeError("Todos os modelos configurados falharam ou devolveram resposta vazia.")
+
+
+def gerar_resposta(historico: list[dict]) -> str:
+    """Interface original do chatbot (inalterada para quem já a usa)."""
+    return gerar_completo(historico)[0]

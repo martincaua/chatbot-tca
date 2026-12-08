@@ -1,4 +1,3 @@
-
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -16,6 +15,7 @@ from database import Base, engine
 import models  # noqa: F401  (registra os modelos para o create_all)
 import arquivo_models  # noqa: F401  (tabelas arquivos, resumos e resumo_arquivos)
 from arquivo_routes import router as arquivo_router
+from resumo_routes import router as resumo_router
 
 app = FastAPI(title="Chatbot Multiusuário", version="1.0")
 
@@ -46,6 +46,7 @@ app.include_router(router)
 app.include_router(auth_router)
 app.include_router(profile_router)
 app.include_router(arquivo_router)
+app.include_router(resumo_router)
 app.mount("/media/perfil", StaticFiles(directory=PASTA_PERFIL), name="media_perfil")
 
 
