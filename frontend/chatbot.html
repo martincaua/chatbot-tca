@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chatbot multiusuário</title>
+<link rel="stylesheet" href="/frontend/css/style.css">
+<link rel="stylesheet" href="/frontend/css/chatbot.css">
+</head>
+<body>
+<div class="app">
+  <header>
+    <div>
+      <h1>Chatbot multiusuário</h1>
+      <div class="sessao">Sessão: <code id="sessao">conectando...</code></div>
+    </div>
+    <button id="nova" type="button">Nova conversa</button>
+  </header>
+
+  <div id="mensagens" aria-live="polite">
+    <p class="vazio" id="vazio">Escreva uma pergunta para começar a conversa.</p>
+  </div>
+
+  <form id="form">
+    <textarea id="texto" rows="1" placeholder="Escreva sua pergunta" aria-label="Sua pergunta"></textarea>
+    <button id="enviar" type="submit">Enviar</button>
+  </form>
+</div>
+
+<script>
+// Dois backends disponíveis: AWS e Render.
+// Servida por um backend, a página usa o mesmo endereço de onde foi aberta (evita o bloqueio de conteúdo misto http/https).
+// Aberta do computador (file://), usa a AWS. Para escolher: index.html?api=aws ou index.html?api=render.
+const APIS = {
+  render: "https://chatbot-tca.onrender.com",
+  aws: "http://18.118.163.6:8000",
+};
+const escolhido = new URLSearchParams(location.search).get("api");
+const API_URL = APIS[escolhido] || (location.protocol === "file:" ? APIS.aws : "");
+
+const $mensagens = document.getElementById("mensagens");
+const $texto = document.getElementById("texto");
+const $enviar = document.getElementById("enviar");
+const $sessao = document.getElementById("sessao");
+
+let sessionId = null;
+let ocupado = false;
+
+async function api(caminho, opcoes = {}) {
+  let resp;
+  try {
+    resp = await fetch(API_URL + caminho, {
+      headers: { "Content-Type": "application/json" },
+      ...opcoes,
+    });
+  } catch {
+    const e = new Error("Não foi possível conectar ao servidor. Confira se o backend está rodando.");
+    e.status = 0;
+    throw e;
+  }
+  if (!resp.ok) {
+    let detalhe = "";
+    try { detalhe = (await resp.json()).detail; } catch {}
+    const e = new Error(detalhe || `Erro ${resp.status}`);
+    e.status = resp.status;
+    throw e;
+  }
+  return resp.json();
+}
+
+function adicionar(tipo, texto) {
+  const vazio = document.getElementById("vazio");
+  if (vazio) vazio.remove();
+  const el = document.createElement("div");
+  el.className = "msg " + tipo;
+  el.textContent = texto; // textContent evita injeção de HTML
+  $mensagens.appendChild(el);
+  $mensagens.scrollTop = $mensagens.scrollHeight;
+  return el;
+}
+
+async function novaSessao() {
+  const dados = await api("/sessions", { method: "POST" });
+  sessionId = dados.session_id;
+  $sessao.textContent = sessionId;
+}
+
+async function enviar(texto, jaTentou = false) {
+  try {
+    if (!sessionId) await novaSessao();
+    const dados = await api("/chat", {
+      method: "POST",
+      body: JSON.stringify({ session_id: sessionId, message: texto }),
+    });
+    return dados.reply;
+  } catch (e) {
+    if (e.status === 404 && !jaTentou) {
+      // Sessão perdida (o servidor reiniciou): cria outra e tenta de novo.
+      await novaSessao();
+      adicionar("aviso", "A sessão anterior expirou. Criamos uma nova, e o histórico antigo foi perdido.");
+      return enviar(texto, true);
+    }
+    throw e;
+  }
+}
+
+document.getElementById("form").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const texto = $texto.value.trim();
+  if (!texto || ocupado) return;
+
+  ocupado = true;
+  $enviar.disabled = true;
+  $texto.value = "";
+  $texto.style.height = "auto";
+  adicionar("user", texto);
+  const espera = adicionar("bot digitando", "Pensando...");
+
+  try {
+    const resposta = await enviar(texto);
+    espera.className = "msg bot";
+    espera.textContent = resposta;
+  } catch (e) {
+    espera.remove();
+    const msg = e.status === 502
+      ? "Não foi possível obter resposta do modelo. Tente enviar de novo."
+      : e.message;
+    adicionar("erro", msg);
+  } finally {
+    ocupado = false;
+    $enviar.disabled = false;
+    $texto.focus();
+    $mensagens.scrollTop = $mensagens.scrollHeight;
+  }
+});
+
+// Enter envia; Shift+Enter quebra a linha.
+$texto.addEventListener("keydown", (ev) => {
+  if (ev.key === "Enter" && !ev.shiftKey) {
+    ev.preventDefault();
+    document.getElementById("form").requestSubmit();
+  }
+});
+
+// A caixa de texto cresce conforme o usuário escreve.
+$texto.addEventListener("input", () => {
+  $texto.style.height = "auto";
+  $texto.style.height = Math.min($texto.scrollHeight, 140) + "px";
+});
+
+document.getElementById("nova").addEventListener("click", async () => {
+  if (ocupado) return;
+  if (sessionId) { try { await api(`/sessions/${sessionId}`, { method: "DELETE" }); } catch {} }
+  $mensagens.innerHTML = '<p class="vazio" id="vazio">Escreva uma pergunta para começar a conversa.</p>';
+  sessionId = null;
+  $sessao.textContent = "conectando...";
+  try { await novaSessao(); } catch (e) { $sessao.textContent = "sem conexão"; adicionar("erro", e.message); }
+});
+
+// Ao abrir a página, cria a sessão (POST /sessions).
+novaSessao().catch((e) => { $sessao.textContent = "sem conexão"; adicionar("erro", e.message); });
+</script>
+</body>
+</html>
